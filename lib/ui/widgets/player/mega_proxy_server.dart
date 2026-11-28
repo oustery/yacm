@@ -72,7 +72,7 @@ class MegaStreamSource {
         },
       ),
     );
-    final status = response.statusCode as int?;
+    final status = response.statusCode;
     if (status == 509) {
       throw CloudException('Исчерпан лимит трафика MEGA', statusCode: 509);
     }
@@ -137,7 +137,8 @@ class MegaProxyServer {
           : '';
       final source = _sources[id];
       if (source == null) {
-        return _plain(request, HttpStatus.notFound, 'no such stream');
+        _plain(request, HttpStatus.notFound, 'no such stream');
+        return;
       }
       final parsed = parseRangeHeader(
         request.headers.value(HttpHeaders.rangeHeader),

@@ -170,7 +170,7 @@ class MegaPublicProvider extends CloudProvider {
           handle: megaBase64Encode(blob.handle),
           key32: blob.key,
         );
-      } on MegaPasswordException catch (error) {
+      } on MegaPasswordException {
         throw CloudException('Неверный пароль шара',
             statusCode: 403, needsPassword: true);
       }

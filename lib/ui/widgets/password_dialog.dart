@@ -17,75 +17,11 @@ class PasswordDialog extends StatefulWidget {
 }
 
 class _PasswordDialogState extends State<PasswordDialog> {
-  final TextEditingController _controller = TextEditingController();
-  bool _remember = false;
-  bool _obscure = true;
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('Пароль шары'),
-      content: const PasswordDialogBody(),
-    );
-  }
-
-  Widget _unused(BuildContext context) {
-    return AlertDialog(
-      title: const Text('Пароль шары'),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          const Text('Введите пароль для доступа к папке'),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _controller,
-            obscureText: _obscure,
-            autofocus: true,
-            decoration: InputDecoration(
-              labelText: 'Пароль',
-              suffixIcon: IconButton(
-                icon: Icon(
-                  _obscure
-                      ? Icons.visibility_off_outlined
-                      : Icons.visibility_outlined,
-                ),
-                onPressed: () => setState(() => _obscure = !_obscure),
-              ),
-            ),
-          ),
-          CheckboxListTile(
-            value: _remember,
-            onChanged: (value) => setState(() => _remember = value ?? false),
-            title: const Text('Запомнить пароль'),
-            subtitle: const Text('Хранится в защищённом хранилище устройства'),
-            controlAffinity: ListTileControlAffinity.leading,
-            contentPadding: EdgeInsets.zero,
-          ),
-        ],
-      ),
-      actions: <Widget>[
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Отмена'),
-        ),
-        FilledButton(
-          onPressed: () {
-            final password = _controller.text.trim();
-            if (password.isEmpty) {
-              return;
-            }
-            Navigator.of(context).pop(PasswordRequest(password, _remember));
-          },
-          child: const Text('Открыть'),
-        ),
-      ],
+    return const AlertDialog(
+      title: Text('Пароль шары'),
+      content: PasswordDialogBody(),
     );
   }
 }
