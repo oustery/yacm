@@ -151,6 +151,12 @@ class MegaProxyServer {
           parsed == null ? HttpStatus.ok : HttpStatus.partialContent;
       request.response.headers.set(HttpHeaders.acceptRangesHeader, 'bytes');
       request.response.headers.contentType = ContentType.binary;
+      if (parsed != null) {
+        request.response.headers.set(
+          HttpHeaders.contentRangeHeader,
+          'bytes $start-$end/${source.size}',
+        );
+      }
       request.response.contentLength = end - start + 1;
       if (request.method == 'HEAD') {
         await request.response.flush();
