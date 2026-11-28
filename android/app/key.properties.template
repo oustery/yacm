@@ -1,0 +1,6 @@
+# Copy this file to android/key.properties (CI does this automatically) and
+# put release.jks next to it. Local values are git-ignored.
+storePassword=android
+keyPassword=android
+keyAlias=yacm
+storeFile=release.jks

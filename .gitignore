@@ -1,0 +1,31 @@
+# Flutter / Dart
+build/
+.dart_tool/
+.packages
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+coverage/
+pubspec.lock
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+
+# Android
+android/.gradle/
+gradle-wrapper.jar.bak
+local.properties
+key.properties
+*.jks
+*.keystore
+android/app/.cxx/
+
+# Logs & OS
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,269 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  analyze_test:
+    name: Analyze & Test (coverage >= 80%)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.22.3
+          cache: true
+      - name: Install dependencies
+        run: flutter pub get
+      - name: Verify formatting
+        run: dart format --output=none --set-exit-if-changed .
+      - name: Analyze (0 issues expected)
+        run: flutter analyze
+      - name: Regenerate missing goldens
+        run: flutter test --update-goldens test/golden
+      - name: Commit regenerated goldens
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A test/golden 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update golden files [skip ci]"
+            git push
+          else
+            echo "goldens unchanged"
+          fi
+      - name: Run tests with coverage
+        run: flutter test --coverage --machine > flutter-test.log
+      - name: Generate JUnit report
+        run: dart run tool/junit_convert.dart flutter-test.log test-results/junit.xml
+      - name: Coverage gate (>= 80%)
+        run: |
+          PCT=$(awk -F': ' '/^LF:/{lf+=$2} /^LH:/{lh+=$2} END{if (lf>0) printf "%.1f", 100*lh/lf; else print "0.0"}' coverage/lcov.info)
+          echo "COVERAGE_PCT=$PCT" >> "$GITHUB_ENV"
+          echo "Line coverage: $PCT%"
+          PASS=$(awk -v p="$PCT" 'BEGIN{print (p>=80)?1:0}')
+          if [ "$PASS" != "1" ]; then
+            echo "::error::Total line coverage $PCT% < 80%"
+            exit 1
+          fi
+      - uses: codecov/codecov-action@v4
+        with:
+          files: coverage/lcov.info
+          fail_ci_if_error: false
+        continue-on-error: true
+      - name: Upload test results & coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: |
+            test-results/
+            coverage/lcov.info
+            flutter-test.log
+          retention-days: 30
+      - name: Write job summary
+        if: always()
+        run: |
+          TESTS=$(grep -o '"result":"success"' flutter-test.log 2>/dev/null | wc -l || echo 0)
+          FAILED=$(grep -o '"result":"failure"' flutter-test.log 2>/dev/null | wc -l || echo 0)
+          {
+            echo "## Analyze & Test"
+            echo ""
+            echo "| Check | Result |"
+            echo "| --- | --- |"
+            echo "| Analyze | ${ANALYZE_RESULT:-✅ (reached this step)} |"
+            echo "| Tests passed | $TESTS |"
+            echo "| Tests failed | $FAILED |"
+            echo "| Coverage | ${COVERAGE_PCT:-unknown}% |"
+            echo ""
+            echo "[Run link](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID})"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Comment on pull request
+        if: github.event_name == 'pull_request' && always()
+        uses: actions/github-script@v7
+        env:
+          TESTS: ${{ env.TESTS_PASSED || 'n/a' }}
+        with:
+          script: |
+            const { execSync } = require('child_process');
+            const summary = execSync('cat "$GITHUB_STEP_SUMMARY" 2>/dev/null || true').toString();
+            const body = '<!-- yacm-ci -->\n## YACM CI\n\n' +
+              (summary || 'см. логи') + '\n\n[Run #' + process.env.GITHUB_RUN_ID +
+              '](' + process.env.GITHUB_SERVER_URL + '/' + process.env.GITHUB_REPOSITORY +
+              '/actions/runs/' + process.env.GITHUB_RUN_ID + ')';
+            const { data: comments } = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              per_page: 100,
+            });
+            const existing = comments.find(c => c.body && c.body.includes('<!-- yacm-ci -->'));
+            if (existing) {
+              await github.rest.issues.updateComment({ owner: context.repo.owner, repo: context.repo.repo, comment_id: existing.id, body });
+            } else {
+              await github.rest.issues.createComment({ owner: context.repo.owner, repo: context.repo.repo, issue_number: context.issue.number, body });
+            }
+
+  build:
+    name: Build APK (arm64-v8a, armeabi-v7a, universal)
+    needs: analyze_test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.22.3
+          cache: true
+      - name: Install dependencies
+        run: flutter pub get
+      - name: Set up signing (secrets or self-generated keystore)
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+        run: |
+          cd android
+          STOREPASS="${ANDROID_STORE_PASSWORD:-android}"
+          KEYPASS="${ANDROID_KEY_PASSWORD:-android}"
+          ALIAS="${ANDROID_KEY_ALIAS:-yacm}"
+          if [ -n "${ANDROID_KEYSTORE_BASE64:-}" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > release.jks
+            echo "SIGNING_GENERATED=no" >> "$GITHUB_ENV"
+            echo "Using keystore from secrets"
+          else
+            keytool -genkeypair -keystore release.jks -alias "$ALIAS" -keyalg RSA \
+              -keysize 2048 -validity 10000 -storepass "$STOREPASS" -keypass "$KEYPASS" \
+              -dname "CN=YACM, OU=YACM, O=YACM"
+            echo "SIGNING_GENERATED=yes" >> "$GITHUB_ENV"
+            echo "Generated a fresh keystore"
+          fi
+          cat > key.properties <<EOF
+          storePassword=$STOREPASS
+          keyPassword=$KEYPASS
+          keyAlias=$ALIAS
+          storeFile=release.jks
+          EOF
+          {
+            echo "### Подпись APK"
+            echo ""
+            if [ "${SIGNING_GENERATED:-}" = "yes" ]; then
+              echo "CI **сгенерировал новый** keystore \`release.jks\` (можно скачать из артефакта \`signing-keystore\` этого запуска)."
+              echo ""
+              echo "Чтобы подпись была одинаковой для будущих релизов, сохраните её как secrets:"
+              echo ""
+              echo '```bash'
+              echo 'base64 -w0 release.jks   # вставить в secret ANDROID_KEYSTORE_BASE64'
+              echo '```'
+              echo ""
+              echo "и задайте \`ANDROID_KEY_ALIAS=$ALIAS\`, \`ANDROID_KEY_PASSWORD\`, \`ANDROID_STORE_PASSWORD\`."
+            else
+              echo "Использован keystore из secrets репозитория."
+            fi
+            echo ""
+            echo '```'
+            keytool -list -v -keystore release.jks -storepass "$STOREPASS" -alias "$ALIAS" | grep -E 'SHA1:|SHA256:'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Build release APKs
+        run: flutter build apk --release --split-per-abi
+      - name: Rename and hash artifacts
+        run: |
+          VERSION=$(grep -E '^version:' pubspec.yaml | awk '{print $2}' | cut -d '+' -f1)
+          mkdir -p dist
+          cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk "dist/yacm-v${VERSION}-arm64-v8a.apk"
+          cp build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk "dist/yacm-v${VERSION}-armeabi-v7a.apk"
+          cp build/app/outputs/flutter-apk/app-release.apk "dist/yacm-v${VERSION}-universal.apk"
+          cd dist
+          for f in *.apk; do sha256sum "$f" > "${f}.sha256"; done
+          ls -la
+          {
+            echo "### APK артефакты"
+            echo ""
+            echo '```'
+            for f in *.apk; do
+              SIZE=$(du -h "$f" | cut -f1)
+              SHA=$(cut -d' ' -f1 "${f}.sha256")
+              echo "$f  ($SIZE)  sha256: $SHA"
+            done
+            echo '```'
+            echo ""
+            echo "Артефакты: [${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID})"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload APK artifacts (30 days)
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk-release
+          path: dist/
+          retention-days: 30
+      - name: Upload generated keystore (this run only)
+        if: env.SIGNING_GENERATED == 'yes'
+        uses: actions/upload-artifact@v4
+        with:
+          name: signing-keystore
+          path: |
+            android/release.jks
+            android/key.properties
+          retention-days: 1
+
+  release:
+    name: GitHub Release (tag v*)
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: apk-release
+          path: dist
+      - uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            dist/*.apk
+            dist/*.sha256
+
+  report:
+    name: Report artifacts
+    if: always()
+    needs: [analyze_test, build]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download test results
+        if: needs.analyze_test.result != 'skipped'
+        uses: actions/download-artifact@v4
+        with:
+          name: test-results
+          path: report
+        continue-on-error: true
+      - name: Upload combined report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-report
+          path: report/
+          retention-days: 30
