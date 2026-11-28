@@ -190,7 +190,10 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen> {
       return Chewie(controller: _chewieController!);
     }
     if (_vlcController != null) {
-      return VlcPlayer(controller: _vlcController!);
+      return VlcPlayer(
+        controller: _vlcController!,
+        aspectRatio: _vlcController!.value.aspectRatio,
+      );
     }
     return const CircularProgressIndicator();
   }

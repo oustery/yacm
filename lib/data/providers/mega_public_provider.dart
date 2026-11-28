@@ -125,7 +125,7 @@ class MegaPublicProvider extends CloudProvider {
   CloudException _apiError(int code) {
     switch (code) {
       case -2:
-        return CloudException('Некорректный запрос MEGA (EARGS)',
+        return const CloudException('Некорректный запрос MEGA (EARGS)',
             statusCode: 400, gone: true);
       case -3:
         return const CloudException('Повторите запрос (EAGAIN)',
@@ -154,7 +154,7 @@ class MegaPublicProvider extends CloudProvider {
   Future<_Link> _resolveLink(String link, String? password) async {
     var info = parseLink(link);
     if (info == null) {
-      throw CloudException('Некорректная ссылка MEGA',
+      throw const CloudException('Некорректная ссылка MEGA',
           statusCode: 400, gone: true);
     }
     if (info.requiresPassword) {
@@ -171,7 +171,7 @@ class MegaPublicProvider extends CloudProvider {
           key32: blob.key,
         );
       } on MegaPasswordException {
-        throw CloudException('Неверный пароль шара',
+        throw const CloudException('Неверный пароль шара',
             statusCode: 403, needsPassword: true);
       }
     }

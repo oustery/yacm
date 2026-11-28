@@ -74,7 +74,8 @@ class MegaStreamSource {
     );
     final status = response.statusCode;
     if (status == 509) {
-      throw CloudException('Исчерпан лимит трафика MEGA', statusCode: 509);
+      throw const CloudException('Исчерпан лимит трафика MEGA',
+          statusCode: 509);
     }
     if (status != 200 && status != 206) {
       throw CloudException('MEGA вернула HTTP $status', statusCode: status);

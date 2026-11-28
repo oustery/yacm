@@ -5,7 +5,7 @@ import 'package:yacm/domain/models/cloud_item.dart';
 import 'package:yacm/ui/widgets/file_card.dart';
 
 void main() {
-  final item = CloudItem(
+  const item = CloudItem(
     id: '1',
     name: 'holiday.mp4',
     size: 1536000,

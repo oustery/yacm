@@ -62,7 +62,7 @@ class MailruPublicProvider extends CloudProvider {
       guard(() async {
         final weblink = extractWeblink(link);
         if (weblink == null || weblink.isEmpty) {
-          throw CloudException(
+          throw const CloudException(
             'Некорректная ссылка cloud.mail.ru',
             statusCode: 400,
             gone: true,
@@ -105,7 +105,7 @@ class MailruPublicProvider extends CloudProvider {
       guard(() async {
         final weblink = extractWeblink(link);
         if (weblink == null || weblink.isEmpty) {
-          throw CloudException(
+          throw const CloudException(
             'Некорректная ссылка cloud.mail.ru',
             statusCode: 400,
             gone: true,
