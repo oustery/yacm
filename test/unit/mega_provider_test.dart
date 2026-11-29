@@ -191,7 +191,8 @@ void main() {
     final result = await provider.resolveItem(
       'https://mega.nz/file/Hh#${megaBase64Encode(fileKey32)}',
     );
-    print('DIAG res.ok=${result.isSuccess} msg=${result.failureOrNull?.message}');
+    final resMsg = result.failureOrNull?.message;
+    print('DIAG res.ok=${result.isSuccess} msg=$resMsg');
     final item = result.successOrNull!;
     expect(item.name, 'file.bin');
     expect(item.size, 999);
