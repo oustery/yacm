@@ -132,6 +132,7 @@ void main() {
     ]);
     final link = 'https://mega.nz/folder/r00t#${megaBase64Encode(folderKey)}';
     final root = await provider.listFolder(link);
+    // ignore: avoid_print
     print('DIAG list.ok=${root.isSuccess} msg=${root.failureOrNull?.message}');
     final listing = root.successOrNull!;
     expect(listing.items.map((CloudItem e) => e.name),
@@ -192,6 +193,7 @@ void main() {
       'https://mega.nz/file/Hh#${megaBase64Encode(fileKey32)}',
     );
     final resMsg = result.failureOrNull?.message;
+    // ignore: avoid_print
     print('DIAG res.ok=${result.isSuccess} msg=$resMsg');
     final item = result.successOrNull!;
     expect(item.name, 'file.bin');

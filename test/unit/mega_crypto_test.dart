@@ -102,7 +102,9 @@ void main() {
     final encrypted =
         encryptAttributes(key, <String, dynamic>{'n': 'фото.jpg'});
     final decrypted = decryptAttributes(key, encrypted);
+    // ignore: avoid_print
     print('DIAG attrs.b64=$encrypted');
+    // ignore: avoid_print
     print('DIAG attrs.map=$decrypted');
     expect(decrypted['n'], 'фото.jpg');
     // wrong key → garbage that does not start with MEGA
