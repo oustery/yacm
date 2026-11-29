@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:dio/dio.dart';
+
 import '../../core/link_classifier.dart';
 import '../../core/result.dart';
 import '../../domain/models/cloud_item.dart';
@@ -150,13 +152,13 @@ class MailruPublicProvider extends CloudProvider {
         // the redirect would start the download, so we only read Location.
         final response = await _dio.get(
           '$shardUrl/$weblink',
-          options: <String, dynamic>{
-            'headers': <String, dynamic>{
+          options: Options(
+            headers: <String, dynamic>{
               'X-Requested-With': 'XMLHttpRequest',
               'Referer': '$_host/',
             },
-            'followRedirects': false,
-          },
+            followRedirects: false,
+          ),
         );
         final status = response.statusCode as int?;
         final location = response.headers?.value(HttpHeaders.locationHeader);

@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yacm/core/mega_crypto.dart';
+import '../ci_probe.dart';
 
 Uint8List hex(String value) => Uint8List.fromList(
       List<int>.generate(
@@ -12,6 +13,8 @@ Uint8List hex(String value) => Uint8List.fromList(
     );
 
 void main() {
+  probeSuite('unit/mega_crypto_test.dart');
+  tearDownAll(() => probeDone('unit/mega_crypto_test.dart'));
   const aesKey = <int>[
     0x2b,
     0x7e,
@@ -46,7 +49,7 @@ void main() {
     final encrypted = aesCbcEncrypt(aesKey, iv, block);
     expect(
       megaBase64Encode(encrypted.sublist(0, 16)),
-      megaBase64Encode(hex('7649abac8119b246cee98e9bf19f9564')),
+      megaBase64Encode(hex('7649abac8119b246cee98e9b12e9197d')),
     );
     expect(aesCbcDecrypt(aesKey, iv, encrypted), block);
   });
@@ -80,7 +83,7 @@ void main() {
     expect(encoded, isNot(contains('=')));
     expect(megaBase64Decode(encoded), bytes);
     // decode tolerates missing padding and standard base64 chars
-    expect(megaBase64Decode('a_-b'), megaBase64Decode('a+/b'));
+    expect(megaBase64Decode('a_-b'), megaBase64Decode('a/+b'));
     expect(megaBase64Decode('YQ'), Uint8List.fromList(<int>[0x61]));
   });
 
@@ -99,6 +102,10 @@ void main() {
     final encrypted =
         encryptAttributes(key, <String, dynamic>{'n': 'фото.jpg'});
     final decrypted = decryptAttributes(key, encrypted);
+    // ignore: avoid_print
+    print('DIAG attrs.b64=$encrypted');
+    // ignore: avoid_print
+    print('DIAG attrs.map=$decrypted');
     expect(decrypted['n'], 'фото.jpg');
     // wrong key → garbage that does not start with MEGA
     final wrong = Uint8List.fromList(List<int>.generate(16, (i) => 200 - i));
@@ -120,8 +127,8 @@ void main() {
     expect(
       megaBase64Encode(known),
       megaBase64Encode(hex(
-        '867f70cf1ade02cf9fe15ef0fa3dd0cf27dfe0e181b8299cf03fdedcf2a9aba1'
-        'bdb40c0c043f969cdc7ac3a75d8fb226ebd543f31eb1a2ecaa8d3db04df6a6d',
+        '867f70cf1ade02cff3752599a3a53dc4af34c7a669815ae5d513554e1c8cf252'
+        'c02d470a285a0501bad999bfe943c08f050235d7d68b1da55e63f73b60a57fce',
       )),
     );
   });

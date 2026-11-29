@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import 'package:dio/dio.dart';
+
 import '../../core/link_classifier.dart';
 import '../../core/mega_crypto.dart';
 import '../../core/result.dart';
@@ -104,12 +106,12 @@ class MegaPublicProvider extends CloudProvider {
     final response = await _dio.postUri(
       uri,
       data: payload,
-      options: <String, dynamic>{
-        'headers': <String, dynamic>{
+      options: Options(
+        headers: <String, dynamic>{
           'Content-Type': 'application/json',
           'Referer': 'https://mega.nz/',
         },
-      },
+      ),
     );
     final data = response.data;
     if (data is List && data.isNotEmpty) {

@@ -6,10 +6,13 @@ import 'package:mocktail/mocktail.dart';
 import 'package:yacm/core/mega_crypto.dart';
 import 'package:yacm/domain/models/cloud_item.dart';
 import 'package:yacm/data/providers/mega_public_provider.dart';
+import '../ci_probe.dart';
 
 class _MockDio extends Mock implements Dio {}
 
 void main() {
+  probeSuite('unit/mega_provider_test.dart');
+  tearDownAll(() => probeDone('unit/mega_provider_test.dart'));
   setUpAll(() {
     registerFallbackValue(RequestOptions(path: '/'));
     registerFallbackValue(<String, dynamic>{});
@@ -71,16 +74,17 @@ void main() {
   });
 
   test('parseLink supports new, legacy and password forms', () {
-    final folder =
-        MegaPublicProvider.parseLink('https://mega.nz/folder/Hh#Kk')!;
+    final key = megaBase64Encode(<int>[0xfb, 0xff, 0xbe, 0x02]);
+    final folderUrl = 'https://mega.nz/folder/Hh#$key';
+    final folder = MegaPublicProvider.parseLink(folderUrl)!;
     expect(folder.isFolder, isTrue);
     expect(folder.handle, 'Hh');
-    expect(folder.key32, megaBase64Decode('Kk'));
+    expect(folder.key32, megaBase64Decode(key));
 
-    final file = MegaPublicProvider.parseLink('https://mega.nz/file/Hh#Kk')!;
+    final file = MegaPublicProvider.parseLink('https://mega.nz/file/Hh#$key')!;
     expect(file.isFolder, isFalse);
 
-    final legacy = MegaPublicProvider.parseLink('https://mega.nz/#F!Hh!Kk')!;
+    final legacy = MegaPublicProvider.parseLink('https://mega.nz/#F!Hh!$key')!;
     expect(legacy.isFolder, isTrue);
     expect(legacy.handle, 'Hh');
 
@@ -96,39 +100,39 @@ void main() {
     final fileKey32 = Uint8List.fromList(List<int>.generate(32, (i) => i * 7));
     final subKey = Uint8List.fromList(List<int>.generate(16, (i) => 5 * i));
     final innerKey32 = Uint8List.fromList(List<int>.generate(32, (i) => i));
-    stubApi(<dynamic>[
-      <String, dynamic>{
-        'c': 0,
-        'f': <dynamic>[
-          node(handle: 'r00t', parent: '', type: 1, key: folderKey),
-          node(
-            handle: 'f1',
-            parent: 'r00t',
-            type: 0,
-            key: fileKey32,
-            size: 123456,
-            attrs: <String, dynamic>{'n': 'видео.mp4'},
-          ),
-          node(
-            handle: 'sub',
-            parent: 'r00t',
-            type: 1,
-            key: subKey,
-            attrs: <String, dynamic>{'n': 'Sub'},
-          ),
-          node(
-            handle: 'inner',
-            parent: 'sub',
-            type: 0,
-            key: innerKey32,
-            size: 7,
-            attrs: <String, dynamic>{'n': 'inner.bin'},
-          ),
-        ],
-      },
-    ]);
+    stubApi(<String, dynamic>{
+      'c': 0,
+      'f': <dynamic>[
+        node(handle: 'r00t', parent: '', type: 1, key: folderKey),
+        node(
+          handle: 'f1',
+          parent: 'r00t',
+          type: 0,
+          key: fileKey32,
+          size: 123456,
+          attrs: <String, dynamic>{'n': 'видео.mp4'},
+        ),
+        node(
+          handle: 'sub',
+          parent: 'r00t',
+          type: 1,
+          key: subKey,
+          attrs: <String, dynamic>{'n': 'Sub'},
+        ),
+        node(
+          handle: 'inner',
+          parent: 'sub',
+          type: 0,
+          key: innerKey32,
+          size: 7,
+          attrs: <String, dynamic>{'n': 'inner.bin'},
+        ),
+      ],
+    });
     final link = 'https://mega.nz/folder/r00t#${megaBase64Encode(folderKey)}';
     final root = await provider.listFolder(link);
+    // ignore: avoid_print
+    print('DIAG list.ok=${root.isSuccess} msg=${root.failureOrNull?.message}');
     final listing = root.successOrNull!;
     expect(listing.items.map((CloudItem e) => e.name),
         <String>['видео.mp4', 'Sub']);
@@ -162,9 +166,7 @@ void main() {
         attrs: <String, dynamic>{'n': 'file$i.bin'},
       ));
     }
-    stubApi(<dynamic>[
-      <String, dynamic>{'c': 0, 'f': nodes}
-    ]);
+    stubApi(<String, dynamic>{'c': 0, 'f': nodes});
     final result = await provider.listFolder(
       'https://mega.nz/folder/r00t#${megaBase64Encode(folderKey)}',
       offset: 1,
@@ -187,6 +189,9 @@ void main() {
     final result = await provider.resolveItem(
       'https://mega.nz/file/Hh#${megaBase64Encode(fileKey32)}',
     );
+    final resMsg = result.failureOrNull?.message;
+    // ignore: avoid_print
+    print('DIAG res.ok=${result.isSuccess} msg=$resMsg');
     final item = result.successOrNull!;
     expect(item.name, 'file.bin');
     expect(item.size, 999);
@@ -222,14 +227,12 @@ void main() {
       password: 'пароль',
       key: folderKey,
     );
-    stubApi(<dynamic>[
-      <String, dynamic>{
-        'c': 0,
-        'f': <dynamic>[
-          node(handle: 'r00t', parent: '', type: 1, key: folderKey),
-        ],
-      },
-    ]);
+    stubApi(<String, dynamic>{
+      'c': 0,
+      'f': <dynamic>[
+        node(handle: 'r00t', parent: '', type: 1, key: folderKey),
+      ],
+    });
     final link = 'https://mega.nz/#P!$blob';
     final result = await provider.listFolder(link, password: 'пароль');
     expect(result.isSuccess, isTrue);

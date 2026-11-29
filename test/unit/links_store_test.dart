@@ -4,8 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:yacm/core/link_classifier.dart';
 import 'package:yacm/data/local/links_store.dart';
+import '../ci_probe.dart';
 
 void main() {
+  probeSuite('unit/links_store_test.dart');
+  tearDownAll(() => probeDone('unit/links_store_test.dart'));
   late Directory tempDir;
   late LinksStore store;
   late Box<dynamic> box;

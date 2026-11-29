@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:yacm/data/providers/mailru_public_provider.dart';
+import '../ci_probe.dart';
 
 class _MockDio extends Mock implements Dio {}
 
@@ -13,6 +14,8 @@ Response<dynamic> _json(Map<String, dynamic> json, [int status = 200]) =>
     );
 
 void main() {
+  probeSuite('unit/mailru_dispatcher_test.dart');
+  tearDownAll(() => probeDone('unit/mailru_dispatcher_test.dart'));
   setUpAll(() {
     registerFallbackValue(RequestOptions(path: '/'));
     registerFallbackValue(<String, dynamic>{});
@@ -194,10 +197,9 @@ void main() {
     final captured =
         verify(() => dio.get(any(), options: captureAny(named: 'options')))
             .captured
-            .single as Map<String, dynamic>;
-    final headers = captured['headers'] as Map<String, dynamic>;
-    expect(headers['X-Requested-With'], 'XMLHttpRequest');
-    expect(captured['followRedirects'], isFalse);
+            .single as Options;
+    expect(captured.headers?['X-Requested-With'], 'XMLHttpRequest');
+    expect(captured.followRedirects, isFalse);
   });
 
   test('404 marks gone, 403 asks for password', () async {

@@ -5,8 +5,11 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yacm/core/mega_crypto.dart';
 import 'package:yacm/ui/widgets/player/mega_proxy_server.dart';
+import '../ci_probe.dart';
 
 void main() {
+  probeSuite('unit/mega_proxy_test.dart');
+  tearDownAll(() => probeDone('unit/mega_proxy_test.dart'));
   test('proxy serves decrypted ranges of the MEGA stream', () async {
     final aesKey = Uint8List.fromList(List<int>.generate(16, (i) => i + 1));
     final nonce = Uint8List.fromList(List<int>.generate(8, (i) => i + 3));

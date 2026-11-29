@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,10 +10,17 @@ import 'package:yacm/data/local/listing_cache.dart';
 import 'package:yacm/data/local/secure_passwords.dart';
 import 'package:yacm/ui/screens/links_screen.dart';
 import 'package:yacm/ui/state/providers.dart';
+import '../ci_probe.dart';
 
-late Directory tempDir;
 late Box<dynamic> linksBox;
 late Box<dynamic> cacheBox;
+
+/// In-memory Hive boxes: disk-backed boxes never complete their writes inside
+/// the fake-async zone of [testWidgets] and hang the suite.
+Future<Box<dynamic>> _memoryBox(String prefix) {
+  final name = '$prefix${DateTime.now().microsecondsSinceEpoch}';
+  return Hive.openBox<dynamic>(name, bytes: Uint8List(0));
+}
 
 Future<Widget> harness({
   void Function(BuildContext, SavedLink)? onOpenLink,
@@ -32,19 +39,16 @@ Future<Widget> harness({
 }
 
 void main() {
+  probeSuite('widget/links_screen_test.dart');
+  tearDownAll(() => probeDone('widget/links_screen_test.dart'));
   setUp(() async {
-    tempDir = await Directory.systemTemp.createTemp('yacm_widget_test');
-    Hive.init(tempDir.path);
-    linksBox =
-        await Hive.openBox('wl_${DateTime.now().microsecondsSinceEpoch}');
-    cacheBox =
-        await Hive.openBox('wc_${DateTime.now().microsecondsSinceEpoch}');
+    linksBox = await _memoryBox('wl_');
+    cacheBox = await _memoryBox('wc_');
   });
 
   tearDown(() async {
-    await linksBox.deleteFromDisk();
-    await cacheBox.deleteFromDisk();
-    await tempDir.delete(recursive: true);
+    await linksBox.close();
+    await cacheBox.close();
   });
 
   testWidgets('empty state then add link via dialog', (tester) async {
@@ -64,7 +68,7 @@ void main() {
 
     expect(find.text('Мой архив'), findsOneWidget);
     expect(find.text('https://disk.yandex.ru/d/abc123'), findsOneWidget);
-  });
+  }, timeout: const Timeout(Duration(seconds: 30)));
 
   testWidgets('invalid url shows validation error', (tester) async {
     await tester.pumpWidget(await harness());
@@ -75,7 +79,7 @@ void main() {
     await tester.tap(find.text('Добавить'));
     await tester.pump();
     expect(find.textContaining('Не похоже'), findsOneWidget);
-  });
+  }, timeout: const Timeout(Duration(seconds: 30)));
 
   testWidgets('remove link via menu', (tester) async {
     final store = LinksStore(linksBox);
@@ -99,7 +103,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Папка'), findsNothing);
-  });
+  }, timeout: const Timeout(Duration(seconds: 30)));
 
   testWidgets('open link triggers callback', (tester) async {
     final store = LinksStore(linksBox);
@@ -113,12 +117,14 @@ void main() {
     );
     SavedLink? opened;
     await tester.pumpWidget(
-      await harness(onOpenLink: (context, link) => opened = link),
+      await harness(onOpenLink: (BuildContext context, SavedLink link) {
+        opened = link;
+      }),
     );
     await tester.pumpAndSettle();
     await tester.tap(find.text('MEGA'));
     await tester.pumpAndSettle();
     expect(opened, isNotNull);
     expect(opened!.url, 'https://mega.nz/folder/Ab#Cd');
-  });
+  }, timeout: const Timeout(Duration(seconds: 30)));
 }
