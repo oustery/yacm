@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import 'package:dio/dio.dart';
+
 import '../../core/link_classifier.dart';
 import '../../core/mega_crypto.dart';
 import '../../core/result.dart';

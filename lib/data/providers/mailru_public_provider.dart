@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:dio/dio.dart';
+
 import '../../core/link_classifier.dart';
 import '../../core/result.dart';
 import '../../domain/models/cloud_item.dart';
