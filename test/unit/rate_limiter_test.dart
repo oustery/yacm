@@ -4,10 +4,13 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:yacm/core/public_session.dart';
+import '../ci_probe.dart';
 
 class _MockDio extends Mock implements Dio {}
 
 void main() {
+  probeSuite('unit/rate_limiter_test.dart');
+  tearDownAll(() => probeDone('unit/rate_limiter_test.dart'));
   setUpAll(() {
     registerFallbackValue(RequestOptions(path: '/'));
     registerFallbackValue(<String, dynamic>{});

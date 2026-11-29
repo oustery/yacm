@@ -2,8 +2,11 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yacm/core/range_stream.dart';
+import '../ci_probe.dart';
 
 void main() {
+  probeSuite('unit/range_stream_test.dart');
+  tearDownAll(() => probeDone('unit/range_stream_test.dart'));
   group('ChunkedRangeReader', () {
     test('splits range into chunks and reassembles', () async {
       final calls = <List<int>>[];

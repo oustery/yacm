@@ -6,10 +6,13 @@ import 'package:mocktail/mocktail.dart';
 import 'package:yacm/core/mega_crypto.dart';
 import 'package:yacm/domain/models/cloud_item.dart';
 import 'package:yacm/data/providers/mega_public_provider.dart';
+import '../ci_probe.dart';
 
 class _MockDio extends Mock implements Dio {}
 
 void main() {
+  probeSuite('unit/mega_provider_test.dart');
+  tearDownAll(() => probeDone('unit/mega_provider_test.dart'));
   setUpAll(() {
     registerFallbackValue(RequestOptions(path: '/'));
     registerFallbackValue(<String, dynamic>{});

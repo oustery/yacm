@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:yacm/data/providers/yandex_public_provider.dart';
+import '../ci_probe.dart';
 
 class _MockDio extends Mock implements Dio {}
 
@@ -13,6 +14,8 @@ Response<dynamic> _json(Map<String, dynamic> json, [int status = 200]) =>
     );
 
 void main() {
+  probeSuite('unit/yandex_parser_test.dart');
+  tearDownAll(() => probeDone('unit/yandex_parser_test.dart'));
   setUpAll(() {
     registerFallbackValue(RequestOptions(path: '/'));
     registerFallbackValue(<String, dynamic>{});

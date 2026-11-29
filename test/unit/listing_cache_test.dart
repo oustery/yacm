@@ -6,8 +6,11 @@ import 'package:yacm/core/link_classifier.dart';
 import 'package:yacm/data/local/listing_cache.dart';
 import 'package:yacm/domain/models/cloud_item.dart';
 import 'package:yacm/data/providers/cloud_provider.dart';
+import '../ci_probe.dart';
 
 void main() {
+  probeSuite('unit/listing_cache_test.dart');
+  tearDownAll(() => probeDone('unit/listing_cache_test.dart'));
   late Directory tempDir;
   late Box<dynamic> box;
   late ListingCache cache;

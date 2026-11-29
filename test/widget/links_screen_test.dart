@@ -10,6 +10,7 @@ import 'package:yacm/data/local/listing_cache.dart';
 import 'package:yacm/data/local/secure_passwords.dart';
 import 'package:yacm/ui/screens/links_screen.dart';
 import 'package:yacm/ui/state/providers.dart';
+import '../ci_probe.dart';
 
 late Directory tempDir;
 late Box<dynamic> linksBox;
@@ -32,6 +33,8 @@ Future<Widget> harness({
 }
 
 void main() {
+  probeSuite('widget/links_screen_test.dart');
+  tearDownAll(() => probeDone('widget/links_screen_test.dart'));
   setUp(() async {
     tempDir = await Directory.systemTemp.createTemp('yacm_widget_test');
     Hive.init(tempDir.path);

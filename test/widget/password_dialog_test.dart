@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yacm/ui/widgets/password_dialog.dart';
+import '../ci_probe.dart';
 
 void main() {
+  probeSuite('widget/password_dialog_test.dart');
+  tearDownAll(() => probeDone('widget/password_dialog_test.dart'));
   testWidgets('returns password and remember flag', (tester) async {
     PasswordRequest? request;
     await tester.pumpWidget(

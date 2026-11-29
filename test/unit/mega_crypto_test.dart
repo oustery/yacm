@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yacm/core/mega_crypto.dart';
+import '../ci_probe.dart';
 
 Uint8List hex(String value) => Uint8List.fromList(
       List<int>.generate(
@@ -12,6 +13,8 @@ Uint8List hex(String value) => Uint8List.fromList(
     );
 
 void main() {
+  probeSuite('unit/mega_crypto_test.dart');
+  tearDownAll(() => probeDone('unit/mega_crypto_test.dart'));
   const aesKey = <int>[
     0x2b,
     0x7e,

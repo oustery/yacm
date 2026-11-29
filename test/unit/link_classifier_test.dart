@@ -1,7 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yacm/core/link_classifier.dart';
+import '../ci_probe.dart';
 
 void main() {
+  probeSuite('unit/link_classifier_test.dart');
+  tearDownAll(() => probeDone('unit/link_classifier_test.dart'));
   group('classify', () {
     test('yandex hosts', () {
       expect(LinkClassifier.classify('https://disk.yandex.ru/d/abc123'),
