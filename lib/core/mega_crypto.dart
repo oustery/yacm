@@ -37,8 +37,16 @@ Uint8List unmergeFileKey(Uint8List merged) {
 Uint8List megaAesKey(Uint8List key32) =>
     key32.length == 32 ? unmergeFileKey(key32) : key32;
 
+/// pointycastle's [BlockCipher.process] handles a single block only, so
+/// multi-block payloads (32-byte MEGA keys, attribute blobs) are processed
+/// block by block here.
 Uint8List _ecbProcess(BlockCipher cipher, Uint8List data) {
-  return cipher.process(data);
+  final out = Uint8List(data.length);
+  final blockSize = cipher.blockSize;
+  for (var offset = 0; offset < data.length; offset += blockSize) {
+    cipher.processBlock(data, offset, out, offset);
+  }
+  return out;
 }
 
 /// AES-128-ECB, no padding, in 16-byte blocks (MEGA key field decryption).
@@ -61,7 +69,12 @@ Uint8List aesEcbEncrypt(List<int> key, List<int> data) {
 }
 
 Uint8List _cbcProcess(BlockCipher cipher, Uint8List data) {
-  return cipher.process(data);
+  final out = Uint8List(data.length);
+  final blockSize = cipher.blockSize;
+  for (var offset = 0; offset < data.length; offset += blockSize) {
+    cipher.processBlock(data, offset, out, offset);
+  }
+  return out;
 }
 
 /// AES-128-CBC without padding (MEGA attributes use zero padding).
@@ -79,12 +92,11 @@ Uint8List aesCbcDecrypt(List<int> key, List<int> iv, List<int> data) {
 }
 
 Uint8List aesCbcEncrypt(List<int> key, List<int> iv, List<int> data) {
-  var padded = Uint8List.fromList(data);
-  final remainder = padded.length % 16;
-  if (remainder != 0) {
-    padded = Uint8List(padded.length + (16 - remainder))
-      ..setRange(0, padded.length - (16 - remainder), data);
-  }
+  final remainder = data.length % 16;
+  final padded = remainder == 0
+      ? Uint8List.fromList(data)
+      : (Uint8List(data.length + (16 - remainder))
+        ..setRange(0, data.length, data));
   final cipher = BlockCipher('AES/CBC')
     ..init(
       true,

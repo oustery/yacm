@@ -104,12 +104,12 @@ class MegaPublicProvider extends CloudProvider {
     final response = await _dio.postUri(
       uri,
       data: payload,
-      options: <String, dynamic>{
-        'headers': <String, dynamic>{
+      options: Options(
+        headers: <String, dynamic>{
           'Content-Type': 'application/json',
           'Referer': 'https://mega.nz/',
         },
-      },
+      ),
     );
     final data = response.data;
     if (data is List && data.isNotEmpty) {

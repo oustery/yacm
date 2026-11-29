@@ -74,16 +74,17 @@ void main() {
   });
 
   test('parseLink supports new, legacy and password forms', () {
-    final folder =
-        MegaPublicProvider.parseLink('https://mega.nz/folder/Hh#Kk')!;
+    final key = megaBase64Encode(<int>[0xfb, 0xff, 0xbe, 0x02]);
+    final folderUrl = 'https://mega.nz/folder/Hh#$key';
+    final folder = MegaPublicProvider.parseLink(folderUrl)!;
     expect(folder.isFolder, isTrue);
     expect(folder.handle, 'Hh');
-    expect(folder.key32, megaBase64Decode('Kk'));
+    expect(folder.key32, megaBase64Decode(key));
 
-    final file = MegaPublicProvider.parseLink('https://mega.nz/file/Hh#Kk')!;
+    final file = MegaPublicProvider.parseLink('https://mega.nz/file/Hh#$key')!;
     expect(file.isFolder, isFalse);
 
-    final legacy = MegaPublicProvider.parseLink('https://mega.nz/#F!Hh!Kk')!;
+    final legacy = MegaPublicProvider.parseLink('https://mega.nz/#F!Hh!$key')!;
     expect(legacy.isFolder, isTrue);
     expect(legacy.handle, 'Hh');
 

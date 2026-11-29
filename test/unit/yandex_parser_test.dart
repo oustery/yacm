@@ -109,6 +109,25 @@ void main() {
 
   test('getStreamUrl prefers item.file, falls back to download endpoint',
       () async {
+    when(
+      () => dio.get(any(), queryParameters: any(named: 'queryParameters')),
+    ).thenAnswer(
+      (_) async => _json(<String, dynamic>{
+        'type': 'dir',
+        '_embedded': <String, dynamic>{
+          'items': <dynamic>[
+            <String, dynamic>{
+              'name': 'a.jpg',
+              'type': 'file',
+              'path': '/a.jpg',
+              'file': 'https://downloader/file',
+              'public_key': 'PK',
+            },
+          ],
+          'total': 1,
+        },
+      }),
+    );
     final item = await provider.listFolder('https://disk.yandex.ru/d/abc');
     final direct = await provider.getStreamUrl(
       item.when(

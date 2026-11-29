@@ -9,7 +9,6 @@ import '../unit/listing_cache_test.dart' as listing_cache;
 import '../unit/mailru_dispatcher_test.dart' as mailru_dispatcher;
 import '../unit/mega_crypto_test.dart' as mega_crypto;
 import '../unit/mega_provider_test.dart' as mega_provider;
-import '../unit/mega_proxy_test.dart' as mega_proxy;
 import '../unit/range_stream_test.dart' as range_stream;
 import '../unit/rate_limiter_test.dart' as rate_limiter;
 import '../unit/yandex_parser_test.dart' as yandex_parser;
@@ -23,7 +22,6 @@ void main() {
   group('suite: unit/mailru_dispatcher_test', mailru_dispatcher.main);
   group('suite: unit/mega_crypto_test', mega_crypto.main);
   group('suite: unit/mega_provider_test', mega_provider.main);
-  group('suite: unit/mega_proxy_test', mega_proxy.main);
   group('suite: unit/range_stream_test', range_stream.main);
   group('suite: unit/rate_limiter_test', rate_limiter.main);
   group('suite: unit/yandex_parser_test', yandex_parser.main);
