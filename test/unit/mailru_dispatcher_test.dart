@@ -197,10 +197,9 @@ void main() {
     final captured =
         verify(() => dio.get(any(), options: captureAny(named: 'options')))
             .captured
-            .single as Map<String, dynamic>;
-    final headers = captured['headers'] as Map<String, dynamic>;
-    expect(headers['X-Requested-With'], 'XMLHttpRequest');
-    expect(captured['followRedirects'], isFalse);
+            .single as Options;
+    expect(captured.headers?['X-Requested-With'], 'XMLHttpRequest');
+    expect(captured.followRedirects, isFalse);
   });
 
   test('404 marks gone, 403 asks for password', () async {
