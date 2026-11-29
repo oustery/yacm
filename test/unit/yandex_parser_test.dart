@@ -123,8 +123,14 @@ void main() {
               'file': 'https://downloader/file',
               'public_key': 'PK',
             },
+            <String, dynamic>{
+              'name': 'b.jpg',
+              'type': 'file',
+              'path': '/b.jpg',
+              'public_key': 'PK',
+            },
           ],
-          'total': 1,
+          'total': 2,
         },
       }),
     );
