@@ -132,6 +132,7 @@ void main() {
     ]);
     final link = 'https://mega.nz/folder/r00t#${megaBase64Encode(folderKey)}';
     final root = await provider.listFolder(link);
+    print('DIAG list.ok=${root.isSuccess} msg=${root.failureOrNull?.message}');
     final listing = root.successOrNull!;
     expect(listing.items.map((CloudItem e) => e.name),
         <String>['видео.mp4', 'Sub']);
@@ -190,6 +191,7 @@ void main() {
     final result = await provider.resolveItem(
       'https://mega.nz/file/Hh#${megaBase64Encode(fileKey32)}',
     );
+    print('DIAG res.ok=${result.isSuccess} msg=${result.failureOrNull?.message}');
     final item = result.successOrNull!;
     expect(item.name, 'file.bin');
     expect(item.size, 999);

@@ -102,6 +102,8 @@ void main() {
     final encrypted =
         encryptAttributes(key, <String, dynamic>{'n': 'фото.jpg'});
     final decrypted = decryptAttributes(key, encrypted);
+    print('DIAG attrs.b64=$encrypted');
+    print('DIAG attrs.map=$decrypted');
     expect(decrypted['n'], 'фото.jpg');
     // wrong key → garbage that does not start with MEGA
     final wrong = Uint8List.fromList(List<int>.generate(16, (i) => 200 - i));
