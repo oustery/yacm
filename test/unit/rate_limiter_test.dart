@@ -68,7 +68,7 @@ void main() {
 
     test('ignores unusable Retry-After values', () {
       final limiter = RateLimiter(random: _DeterministicRandom());
-      final fallback = const Duration(seconds: 5);
+      const fallback = Duration(seconds: 5);
       expect(limiter.delayFor(1, retryAfter: '  '), fallback);
       expect(limiter.delayFor(1, retryAfter: 'soon'), fallback);
       expect(limiter.delayFor(1, retryAfter: '0'), fallback);
