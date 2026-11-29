@@ -106,7 +106,7 @@ Uint8List aesCtrCrypt(
   for (var i = 0; i < 8; i++) {
     iv[15 - i] = (counter >> (8 * i)) & 0xFF;
   }
-  final cipher = StreamCipher('AES/CTR/NoPadding')
+  final cipher = StreamCipher('AES/CTR')
     ..init(true, ParametersWithIV(KeyParameter(Uint8List.fromList(key)), iv));
   return cipher.process(Uint8List.fromList(data));
 }

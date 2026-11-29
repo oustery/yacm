@@ -8,6 +8,7 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:photo_view/photo_view.dart';
 import 'package:video_player/video_player.dart';
 
+import '../../core/link_classifier.dart';
 import '../../core/mega_crypto.dart';
 import '../../service/playback_service.dart';
 import '../state/providers.dart';
@@ -189,7 +190,10 @@ class _ViewerScreenState extends ConsumerState<ViewerScreen> {
       return Chewie(controller: _chewieController!);
     }
     if (_vlcController != null) {
-      return VlcPlayer(controller: _vlcController!);
+      return VlcPlayer(
+        controller: _vlcController!,
+        aspectRatio: _vlcController!.value.aspectRatio,
+      );
     }
     return const CircularProgressIndicator();
   }

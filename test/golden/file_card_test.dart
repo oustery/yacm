@@ -5,7 +5,7 @@ import 'package:yacm/domain/models/cloud_item.dart';
 import 'package:yacm/ui/widgets/file_card.dart';
 
 void main() {
-  final item = CloudItem(
+  const item = CloudItem(
     id: '1',
     name: 'holiday.mp4',
     size: 1536000,
@@ -34,14 +34,14 @@ void main() {
           name: 'light list',
           child: themeFor(
             Brightness.light,
-            SizedBox(width: 280, child: FileCard(item: item)),
+            const SizedBox(width: 280, child: FileCard(item: item)),
           ),
         ),
         GoldenTestScenario(
           name: 'dark grid',
           child: themeFor(
             Brightness.dark,
-            SizedBox(
+            const SizedBox(
               width: 180,
               child: FileCard(item: item, isGrid: true),
             ),

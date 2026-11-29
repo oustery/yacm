@@ -106,8 +106,8 @@ void main() {
       contains('Android'),
     );
     expect(session.cookieJar, isNotNull);
-    expect(session.dio.options.validateStatus!(429), isTrue);
-    expect(session.dio.options.validateStatus!(500), isFalse);
+    expect(session.dio.options.validateStatus(429), isTrue);
+    expect(session.dio.options.validateStatus(500), isFalse);
   });
 }
 

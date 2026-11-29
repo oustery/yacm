@@ -25,7 +25,7 @@ class YandexPublicProvider extends CloudProvider {
   }) =>
       guard(() async {
         if (password != null && password.isNotEmpty) {
-          throw CloudException(
+          throw const CloudException(
             'Запароленные шары Яндекс.Диска недоступны через публичный API '
             '(нужна браузерная сессия с cookies)',
             statusCode: 403,

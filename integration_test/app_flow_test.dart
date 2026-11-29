@@ -39,7 +39,7 @@ class RewriteAdapter implements HttpClientAdapter {
 }
 
 void main() {
-  IntegrationTestWidgetsTestBinding.ensureInitialized();
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   late HttpServer mock;
   Directory? tempDir;

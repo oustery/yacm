@@ -145,12 +145,12 @@ void main() {
     expect(decrypted.handle, handle);
     expect(decrypted.key, folderKey);
 
-    expect(
-      () async => decryptMegaPasswordLink(megaBase64Decode(blob), 'другой'),
+    await expectLater(
+      decryptMegaPasswordLink(megaBase64Decode(blob), 'другой'),
       throwsA(isA<MegaPasswordException>()),
     );
-    expect(
-      () async => decryptMegaPasswordLink(Uint8List(10), 'пароль123'),
+    await expectLater(
+      decryptMegaPasswordLink(Uint8List(10), 'пароль123'),
       throwsA(isA<MegaPasswordException>()),
     );
   });

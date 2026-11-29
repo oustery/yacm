@@ -37,7 +37,13 @@ void main() {
     });
 
     final proxy = MegaProxyServer(Dio());
+    final client = HttpClient();
     await proxy.start();
+    addTearDown(() async {
+      client.close(force: true);
+      await proxy.stop();
+      await upstream.close(force: true);
+    });
     final source = MegaStreamSource(
       id: 'item1',
       tempUrl: 'http://127.0.0.1:${upstream.port}/file',
@@ -47,7 +53,6 @@ void main() {
     );
     final url = proxy.register(source);
 
-    final client = HttpClient();
     // Range request
     final req = await client.getUrl(Uri.parse(url));
     req.headers.set(HttpHeaders.rangeHeader, 'bytes=100000-100020');
@@ -82,9 +87,5 @@ void main() {
     final missing = await client.getUrl(Uri.parse(url));
     final missingRes = await missing.close();
     expect(missingRes.statusCode, 404);
-
-    await proxy.stop();
-    await upstream.close(force: true);
-    client.close(force: true);
   }, timeout: const Timeout(Duration(seconds: 30)));
 }

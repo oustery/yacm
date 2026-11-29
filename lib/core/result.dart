@@ -7,13 +7,12 @@ sealed class Result<T> {
     required R Function(Failure<T> failure) failure,
   }) {
     final self = this;
-    if (self is Success<T>) {
-      return success(self.value);
+    switch (self) {
+      case Success<T>(:final value):
+        return success(value);
+      case final Failure<T> failureResult:
+        return failure(failureResult);
     }
-    if (self is Failure<T>) {
-      return failure(self);
-    }
-    throw StateError('Unknown result subclass: $runtimeType');
   }
 
   bool get isSuccess => this is Success<T>;
