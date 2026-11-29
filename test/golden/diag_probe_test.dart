@@ -39,7 +39,6 @@ void main() {
     final zeroIv = List<int>.filled(16, 0);
     d('attrs.plain', hexOf(aesCbcDecrypt(key, zeroIv, blob)));
     d('attrs.map', decryptAttributes(key, attrs));
-
     final nistKey = Uint8List.fromList(<int>[
       0x2b, 0x7e, 0x15, 0x16, 0x28, 0xae, 0xd2, 0xa6,
       0xab, 0xf7, 0x15, 0x88, 0x09, 0xcf, 0x4f, 0x3c,
@@ -52,11 +51,9 @@ void main() {
     final cbc = aesCbcEncrypt(nistKey, nistIv, nistBlock);
     d('nist.cbc16', hexOf(cbc.sublist(0, 16)));
     d('nist.ecb', hexOf(aesEcbEncrypt(nistKey, nistBlock)));
-
     final pw = utf8.encode('password');
     final salt = utf8.encode('salt');
     d('pbkdf2', hexOf(pbkdf2Sha512(pw, salt, 1, 64)));
-
     d('b64.dash', hexOf(megaBase64Decode('a_-b')));
     d('b64.plus', hexOf(megaBase64Decode('a/+b')));
     d('b64.yq', hexOf(megaBase64Decode('YQ')));
@@ -146,20 +143,19 @@ void main() {
     };
     stubApi(<dynamic>[listing]);
     final root = await provider.listFolder(folderKeyLink);
+    final rootListing = root.successOrNull;
     d('list.ok', root.isSuccess);
     d('list.error', root.failureOrNull?.message);
-    d('list.names', root.successOrNull?.items.map((e) => e.name).toList());
-    d('list.total', root.successOrNull?.total);
-    d('list.extra', root.successOrNull?.items.isEmpty ?? true
-        ? null
-        : root.successOrNull!.items.first.extra);
+    d('list.total', rootListing?.total);
     d('list.uriN', capturedUri.queryParameters['n']);
     d('list.bodyA', capturedBody['a']);
-
+    if (rootListing != null && rootListing.items.isNotEmpty) {
+      d('list.names', rootListing.items.map((e) => e.name).toList());
+      d('list.extra', rootListing.items.first.extra);
+    }
     final missing = await provider.listFolder(folderKeyLink, path: '/Missing');
     d('missing.gone', missing.failureOrNull?.gone);
     d('missing.msg', missing.failureOrNull?.message);
-
     final meta = <String, dynamic>{
       's': 999,
       'at': encryptAttributes(
@@ -168,7 +164,8 @@ void main() {
       ),
     };
     stubApi(meta);
-    final fileLink = 'https://mega.nz/file/Hh#${megaBase64Encode(fileKey32)}';
+    final fileKeyB64 = megaBase64Encode(fileKey32);
+    final fileLink = 'https://mega.nz/file/Hh#$fileKeyB64';
     final resolved = await provider.resolveItem(fileLink);
     d('resolve.ok', resolved.isSuccess);
     d('resolve.error', resolved.failureOrNull?.message);
